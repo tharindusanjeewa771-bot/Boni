@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaUnlock - 3-Step Media Portal</title>
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: #131a2a;
+      --border-color: #232f4b;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0 25px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 25px;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+
+    .badge {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #0b0f19;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #06281e;
+    }
+
+    .btn-step {
+      background: #1e293b;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
+      cursor: not-allowed;
+    }
+
+    .btn-step.active {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-step.completed {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid var(--success);
+      cursor: default;
+    }
+
+    /* Share Link Box */
+    .share-box {
+      display: none;
+      margin-top: 22px;
+      padding: 16px;
+      background: #0b0f19;
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+    }
+
+    .share-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .share-row input {
+      flex: 1;
+      font-size: 0.85rem;
+    }
+
+    .share-row button {
+      width: auto;
+      padding: 0 18px;
+    }
+
+    /* Locked Media Preview */
+    .media-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 260px;
+      background: #070a12;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .lock-overlay {
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    .lock-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 10px;
+      margin: 15px 0 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      transition: width 0.4s ease;
+    }
+
+    #unlockedMediaContainer img,
+    #unlockedMediaContainer video,
+    #unlockedMediaContainer iframe {
+      width: 100%;
+      max-height: 450px;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* 10-Second Ad Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .ad-slot {
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 16px 0;
+      padding: 15px;
+    }
+
+    .timer-pill {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="goHome()">⚡ MediaUnlock</div>
+    <div class="badge" id="modeBadge">Creator Dashboard</div>
+  </header>
+
+  <!-- CREATOR VIEW -->
+  <div class="container" id="creatorView">
+    <h2>Create Shareable Locked Link</h2>
+    <p class="subtitle">Add your Photo or Video link below to generate a 3-step ad-unlock link.</p>
+
+    <div class="form-group">
+      <label>Media Title</label>
+      <input type="text" id="mediaTitle" placeholder="e.g., Exclusive Gameplay Video / HD Wallpaper" />
+    </div>
+
+    <div class="form-group">
+      <label>Media Type</label>
+      <select id="mediaType">
+        <option value="video">Video (Direct MP4 Link)</option>
+        <option value="youtube">YouTube Video Link</option>
+        <option value="image">Photo / Image Link (JPG, PNG, WEBP)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Direct Media URL (Link)</label>
+      <input type="text" id="mediaUrl" placeholder="https://example.com/video.mp4" />
+    </div>
+
+    <button class="btn btn-primary" onclick="generateLink()">🔗 Generate Shareable Link</button>
+
+    <div class="share-box" id="shareBox">
+      <label style="color: #a5b4fc;">Your Shareable Link (Send this to viewers):</label>
+      <div class="share-row">
+        <input type="text" id="generatedLink" readonly />
+        <button class="btn btn-success" onclick="copyLink()">Copy</button>
+      </div>
+      <div style="margin-top: 12px;">
+        <button class="btn" style="background:#1e293b; color:#fff; font-size:0.85rem; padding:10px;" onclick="previewLink()">
+          👁️ Test / Preview This Link Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEWER / 3-STEP UNLOCK VIEW -->
+  <div class="container hidden" id="viewerView">
+    <h2 id="displayTitle">Locked Content</h2>
+    <p class="subtitle" id="statusText">Complete all 3 steps below (10s ad per step) to unlock this media.</p>
+
+    <div class="media-wrapper" id="lockedBox">
+      <div class="lock-overlay">
+        <div class="lock-icon">🔒</div>
+        <h3>Content Locked</h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">
+          Unlock Steps: <span id="stepCountText">0 / 3</span> Completed
+        </p>
+      </div>
+    </div>
+
+    <div class="media-wrapper hidden" id="unlockedMediaContainer"></div>
+
+    <div class="progress-bar-bg" id="progressWrapper">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <div id="stepsContainer">
+      <button class="btn btn-step active" id="btnStep1" onclick="startStep(1)">
+        ▶️ Step 1: Watch 10s Ad to Unlock
+      </button>
+      <button class="btn btn-step" id="btnStep2" onclick="startStep(2)" disabled>
+        🔒 Step 2: Watch 10s Ad to Unlock
+      </button>
+      <button class="btn btn-step" id="btnStep3" onclick="startStep(3)" disabled>
+        🔒 Step 3: Watch 10s Ad to Unlock
+      </button>
+    </div>
+  </div>
+
+  <!-- 10-SECOND AD POPUP MODAL -->
+  <div class="modal-backdrop" id="adModal">
+    <div class="modal-card">
+      <div class="timer-pill" id="adTimerText">Ad Playing... 10s remaining</div>
+
+      <!-- REPLACE THIS BOX WITH YOUR REAL AD NETWORK SCRIPT (Adsterra / Monetag / AdSense) -->
+      <div class="ad-slot" id="adSlotContainer">
+        <span style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">Advertisement</span>
+        <h3 style="margin: 10px 0; color: #f8fafc;">🔥 Sponsored Ad Space</h3>
+        <p style="font-size: 0.85rem; color: #cbd5e1;">
+          Your 300x250 Ad Banner or Video Ad will play here. Please wait for the timer to finish.
+        </p>
+      </div>
+
+      <p style="font-size: 0.8rem; color: var(--text-muted);">
+        Step <span id="modalStepNum">1</span> will unlock automatically when the timer reaches 0.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let currentUnlockedStep = 0;
+    let isAdRunning = false;
+    let mediaData = { title: '', type: '', url: '' };
+
+    // Check URL parameters on page load
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      const encodedData = params.get('data');
+
+      if (encodedData) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(atob(encodedData)));
+          mediaData = decoded;
+          showViewerMode();
+        } catch (e) {
+          alert('Invalid or corrupted link!');
+        }
+      }
+    };
+
+    function goHome() {
+      window.location.href = window.location.pathname;
+    }
+
+    function generateLink() {
+      const title = document.getElementById('mediaTitle').value.trim() || 'Shared Media';
+      const type = document.getElementById('mediaType').value;
+      const url = document.getElementById('mediaUrl').value.trim();
+
+      if (!url) {
+        alert('Please enter a valid Photo or Video URL!');
+        return;
+      }
+
+      const payload = { title, type, url };
+      const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?data=${encoded}`;
+
+      document.getElementById('generatedLink').value = shareUrl;
+      document.getElementById('shareBox').style.display = 'block';
+    }
+
+    function copyLink() {
+      const input = document.getElementById('generatedLink');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(input.value);
+      alert('Link copied! Share it anywhere.');
+    }
+
+    function previewLink() {
+      const link = document.getElementById('generatedLink').value;
+      if (link) window.location.href = link;
+    }
+
+    function showViewerMode() {
+      document.getElementById('creatorView').classList.add('hidden');
+      document.getElementById('viewerView').classList.remove('hidden');
+      document.getElementById('modeBadge').innerText = '3-Step Unlock';
+      document.getElementById('displayTitle').innerText = mediaData.title;
+    }
+
+    function startStep(stepNumber) {
+      if (isAdRunning) return;
+      if (stepNumber !== currentUnlockedStep + 1) return;
+
+      isAdRunning = true;
+      let secondsLeft = 10;
+
+      const modal = document.getElementById('adModal');
+      const timerText = document.getElementById('adTimerText');
+      document.getElementById('modalStepNum').innerText = stepNumber;
+      timerText.innerText = `Ad Playing... ${secondsLeft}s remaining`;
+      modal.style.display = 'flex';
+
+      const countdown = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+          timerText.innerText = `Ad Playing... ${secondsLeft}s remaining`;
+        } else {
+          clearInterval(countdown);
+          modal.style.display = 'none';
+          isAdRunning = false;
+          completeStep(stepNumber);
+        }
+      }, 1000);
+    }
+
+    function completeStep(stepNumber) {
+      currentUnlockedStep = stepNumber;
+
+      // Update completed button
+      const currentBtn = document.getElementById(`btnStep${stepNumber}`);
+      currentBtn.classList.remove('active');
+      currentBtn.classList.add('completed');
+      currentBtn.disabled = true;
+      currentBtn.innerText = `✅ Step ${stepNumber} Completed`;
+
+      // Update progress bar & text
+      document.getElementById('stepCountText').innerText = `${stepNumber} / 3`;
+      document.getElementById('progressFill').style.width = `${(stepNumber / 3) * 100}%`;
+
+      // Activate next step or unlock media
+      if (stepNumber < 3) {
+        const nextBtn = document.getElementById(`btnStep${stepNumber + 1}`);
+        nextBtn.disabled = false;
+        nextBtn.classList.add('active');
+        nextBtn.innerText = `▶️ Step ${stepNumber + 1}: Watch 10s Ad to Unlock`;
+      } else {
+        unlockMedia();
+      }
+    }
+
+    function unlockMedia() {
+      document.getElementById('lockedBox').classList.add('hidden');
+      document.getElementById('stepsContainer').classList.add('hidden');
+      document.getElementById('progressWrapper').classList.add('hidden');
+      document.getElementById('statusText').innerText = '🎉 Unlocked! Enjoy your content below.';
+
+      const container = document.getElementById('unlockedMediaContainer');
+      container.classList.remove('hidden');
+
+      if (mediaData.type === 'image') {
+        container.innerHTML = `<img src="${mediaData.url}" alt="${mediaData.title}" />`;
+      } else if (mediaData.type === 'video') {
+        container.innerHTML = `<video controls autoplay playsinline><source src="${mediaData.url}" type="video/mp4">Your browser does not support video.</video>`;
+      } else if (mediaData.type === 'youtube') {
+        const embedUrl = convertToYouTubeEmbed(mediaData.url);
+        container.innerHTML = `<iframe height="360" src="${embedUrl}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      }
+    }
+
+    function convertToYouTubeEmbed(url) {
+      let videoId = '';
+      if (url.includes('youtu.be/')) {
+        videoId = url.split('youtu.be/')[1].split('?')[0];
+      } else if (url.includes('v=')) {
+        videoId = url.split('v=')[1].split('&')[0];
+      } else if (url.includes('shorts/')) {
+        videoId = url.split('shorts/')[1].split('?')[0];
+      }
+      return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : url;
+    }
+  </script>
+</body>
+</html>
